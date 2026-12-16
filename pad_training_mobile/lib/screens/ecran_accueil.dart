@@ -38,12 +38,21 @@ class _EcranAccueilState extends State<EcranAccueil> {
       _chargement = false;
     });
 
-    for (final session in locales) {
-      try {
-        final aJour = await widget.api.ouvrirSession(session.cle);
+    // Toutes les sessions sont interrogées en même temps : hors ligne, on n'attend
+    // plus 15 secondes par session.
+    final resultats = await Future.wait(
+      locales.map((session) async {
+        try {
+          return await widget.api.ouvrirSession(session.cle);
+        } on ApiException {
+          return null; // Hors ligne : on garde la version enregistrée sur le téléphone.
+        }
+      }),
+    );
+    // Enregistrées une par une : deux écritures en même temps s'écraseraient.
+    for (final aJour in resultats) {
+      if (aJour != null) {
         await widget.stockage.enregistrer(aJour);
-      } on ApiException {
-        // Hors ligne : on garde la version enregistrée sur le téléphone.
       }
     }
     final misesAJour = await widget.stockage.lister();

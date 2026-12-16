@@ -312,6 +312,27 @@ class _EcranPresencesState extends State<EcranPresences> {
                       participant.details,
                       style: const TextStyle(color: CouleursPad.texteDoux, fontSize: 13),
                     ),
+                    // BF-05 : heure d'arrivée (et de départ) d'un participant partiel.
+                    if (statut == StatutPresence.partiel && participant.horaires != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.schedule, size: 14, color: CouleursPad.partielTexte),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                participant.horaires!,
+                                style: const TextStyle(
+                                  color: CouleursPad.partielTexte,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),

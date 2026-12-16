@@ -304,11 +304,12 @@ class _EcranTableauBordState extends State<EcranTableauBord> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
+              // RG-04 : le bilan compte les présents sur les inscrits (« 5 / 6 »).
               JaugeCirculaire(
-                valeur: tableau.bilan.participants,
+                valeur: tableau.bilan.presents,
                 total: tableau.bilan.inscrits,
                 titre: 'Présence',
-                detail: '${tableau.bilan.participants}/${tableau.bilan.inscrits} inscrits',
+                detail: '${tableau.bilan.presents}/${tableau.bilan.inscrits} présents',
                 couleur: const Color(0xFF6EE7A8),
               ),
               JaugeCirculaire(

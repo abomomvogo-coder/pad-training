@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session
 
 from database import obtenir_db
-from models import EtatSession, PresencesSaisie, ParticipantStatut
+from models import EtatSession, PresencesSaisie, ParticipantStatut, StatutPresence
 from services import CleSession, trouver_session, vers_participant_statut
 
 router = APIRouter(prefix="/sessions", tags=["Présences"])
@@ -34,7 +34,18 @@ def enregistrer_presences(cle: CleSession, donnees: PresencesSaisie, db: Session
         presence = presences.get(saisie.presence_id)
         if presence is None:
             raise HTTPException(status_code=404, detail="Ce participant n'est pas inscrit à cette session")
+        if saisie.heure_arrivee and saisie.heure_depart and saisie.heure_depart <= saisie.heure_arrivee:
+            raise HTTPException(status_code=400, detail="L'heure de départ doit être après l'heure d'arrivée")
         presence.statut = saisie.statut
+        # Un absent n'a ni heure d'arrivée ni heure de départ (RG-03).
+        if saisie.statut == StatutPresence.absent:
+            presence.heure_arrivee = None
+            presence.heure_depart = None
+        else:
+            if saisie.heure_arrivee is not None:
+                presence.heure_arrivee = saisie.heure_arrivee
+            if saisie.heure_depart is not None:
+                presence.heure_depart = saisie.heure_depart
         db.add(presence)
 
     db.commit()
