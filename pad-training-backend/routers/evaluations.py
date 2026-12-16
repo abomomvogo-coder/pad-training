@@ -15,15 +15,17 @@ router = APIRouter(tags=["Évaluations"])
 
 
 @router.post(
-    "/evaluations",
+    "/sessions/{cle}/evaluations",
     response_model=EvaluationLecture,
     status_code=201,
-    summary="Envoyer un commentaire sur la formation (participant présent ou partiel)",
+    summary="Saisir un commentaire reçu hors application (participant présent ou partiel)",
 )
-def envoyer_evaluation(donnees: EvaluationCreation, db: Session = Depends(obtenir_db)):
+def envoyer_evaluation(cle: CleSession, donnees: EvaluationCreation, db: Session = Depends(obtenir_db)):
+    # Même protection que pour les justifications : la clé de session est exigée.
+    formation = trouver_session(db, cle)
     presence = db.get(Presence, donnees.presence_id)
-    if presence is None:
-        raise HTTPException(status_code=404, detail="Présence introuvable")
+    if presence is None or presence.session_id != formation.id:
+        raise HTTPException(status_code=404, detail="Ce participant n'est pas inscrit à cette session")
     if presence.statut not in PEUVENT_EVALUER:
         raise HTTPException(status_code=400, detail="Seuls les participants présents ou partiels évaluent")
     if presence.evaluation is not None:

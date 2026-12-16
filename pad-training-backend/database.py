@@ -14,9 +14,12 @@ DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = os.getenv("DB_PORT", "3306")
 DB_NAME = os.getenv("DB_NAME", "pad_training")
 
-URL_BASE = f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+# DATABASE_URL permet d'utiliser une autre base (les tests utilisent SQLite
+# pour ne jamais effacer la vraie base MySQL).
+URL_BASE = os.getenv("DATABASE_URL") or f"mysql+pymysql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
-engine = create_engine(URL_BASE, echo=False)
+# pool_pre_ping : MySQL coupe les connexions inactives, on les vérifie avant usage.
+engine = create_engine(URL_BASE, echo=False, pool_pre_ping=True)
 
 
 def creer_tables():

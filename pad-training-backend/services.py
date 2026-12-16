@@ -117,6 +117,8 @@ def vers_participant_statut(presence: Presence) -> ParticipantStatut:
         matricule=participant.matricule,
         service=participant.service,
         statut=presence.statut,
+        heure_arrivee=presence.heure_arrivee,
+        heure_depart=presence.heure_depart,
         justifie=presence.justification is not None,
         evalue=presence.evaluation is not None,
     )
