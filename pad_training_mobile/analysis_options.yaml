@@ -1,0 +1,14 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - web/**
+    - android/**
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    prefer_single_quotes: true
+    always_declare_return_types: true
+    avoid_print: true

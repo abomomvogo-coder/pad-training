@@ -1,0 +1,15 @@
+# Fichiers générés par Flutter et Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+
+# Réglages personnels des éditeurs
+.idea/
+*.iml
+.vscode/
+
+# Android (généré sur chaque machine)
+android/local.properties
+android/.gradle/
